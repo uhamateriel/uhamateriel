@@ -171,6 +171,50 @@ drop trigger if exists create_profile_after_signup on auth.users;
 create trigger create_profile_after_signup after insert on auth.users
 for each row execute function public.create_profile_for_new_user();
 
+create or replace function public.guard_profile_invited_role()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+declare
+  user_is_anonymous boolean;
+begin
+  if new.role <> 'invited' then
+    return new;
+  end if;
+  select users.is_anonymous into user_is_anonymous
+  from auth.users as users
+  where users.id = new.id;
+  if not coalesce(user_is_anonymous, false) then
+    raise exception 'Le rôle invité est réservé aux sessions anonymes.';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists guard_profile_invited_role_before_insert on public.profiles;
+create trigger guard_profile_invited_role_before_insert before insert on public.profiles
+for each row execute function public.guard_profile_invited_role();
+drop trigger if exists guard_profile_invited_role_before_update on public.profiles;
+create trigger guard_profile_invited_role_before_update before update of role on public.profiles
+for each row execute function public.guard_profile_invited_role();
+
+create or replace function public.promote_upgraded_invited_profile()
+returns trigger language plpgsql security definer set search_path = ''
+as $$
+begin
+  if old.is_anonymous and not new.is_anonymous then
+    update public.profiles
+    set role = 'pending', verified = false
+    where id = new.id and role = 'invited';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists promote_upgraded_invited_profile_after_auth_update on auth.users;
+create trigger promote_upgraded_invited_profile_after_auth_update after update of is_anonymous on auth.users
+for each row when (old.is_anonymous is distinct from new.is_anonymous)
+execute function public.promote_upgraded_invited_profile();
+
 create or replace function public.sync_profile_last_sign_in()
 returns trigger language plpgsql security definer set search_path = public, auth
 as $$
@@ -423,6 +467,22 @@ with check (
 drop policy if exists item_photos_admin_delete on storage.objects;
 create policy item_photos_admin_delete on storage.objects for delete to authenticated
 using (bucket_id = 'item-photos' and public.current_role() = 'admin');
+
+create or replace function public.transfer_storage_ownership(p_source_user_id uuid, p_destination_user_id uuid)
+returns integer language plpgsql security definer set search_path = ''
+as $$
+declare
+  transferred_count integer;
+begin
+  update storage.objects
+  set owner_id = p_destination_user_id::text
+  where owner_id = p_source_user_id::text;
+  get diagnostics transferred_count = row_count;
+  return transferred_count;
+end;
+$$;
+revoke all on function public.transfer_storage_ownership(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.transfer_storage_ownership(uuid, uuid) to service_role;
 
 create extension if not exists pg_cron;
 do $$

@@ -139,7 +139,7 @@ const roleNames: Record<string, string> = {
 function App() {
   const [activeTab, setActiveTab] = useState<TabId>('add')
   const [items, setItems] = useState<Equipment[]>(() => readStorage('uha-items', seedItems))
-  const [accounts, setAccounts] = useState<Account[]>(() => readStorage('uha-accounts', seedAccounts))
+  const [accounts, setAccounts] = useState<Account[]>(() => readStorage('uha-accounts', seedAccounts).filter((account) => account.role !== 'invited'))
   const [bugReports, setBugReports] = useState<BugReport[]>(() => readStorage('uha-bug-reports', []))
   const [blockedEmails, setBlockedEmails] = useState<string[]>(() => readStorage('uha-blocked-emails', []))
   const [settings, setSettings] = useState<ProtectionSettings>(() => readStorage('uha-settings', initialProtection))
@@ -278,7 +278,7 @@ function App() {
           reportedAt: row.reported_at || '', verifiedBy: row.verified_by || '', verifiedAt: row.verified_at || '',
         }
       })))
-      if (accountResult?.data) setAccounts(accountResult.data.map((account) => ({
+      if (accountResult?.data) setAccounts(accountResult.data.filter((account) => account.role !== 'invited').map((account) => ({
         id: account.id, name: account.full_name || 'Sans nom', email: account.email || '',
         role: account.role as Role, lastLoginAt: account.last_sign_in_at, joinedAt: account.last_sign_in_at || '', protectedAdmin: account.protected_admin,
       })))
@@ -638,6 +638,10 @@ function App() {
   const updateRole = async (accountId: string, nextRole: Role) => {
     const account = accounts.find((entry) => entry.id === accountId)
     if (!account) return
+    if (nextRole === 'invited') {
+      notify('Le rôle invité est réservé aux sessions anonymes.')
+      return
+    }
     if (!isAdmin && !(isProfessor && account.role === 'pending' && nextRole === 'student')) return
     if (supabase && session && account.role !== nextRole) {
       if (account.id === session.user.id) {
@@ -740,7 +744,7 @@ function App() {
     </main>
   )
   if (isSupabaseConfigured && !hostedReady) return <div className="screen-state">Chargement du matériel…</div>
-  const roleOptions: Role[] = ['invited', 'pending', 'student', 'professor', 'admin', 'blocked']
+  const roleOptions: Role[] = ['pending', 'student', 'professor', 'admin', 'blocked']
   const editingItem = modal?.type === 'edit' ? items.find((item) => item.id === modal.itemId) : undefined
   const visibleBorrowedItems = checkedOutItems
     .filter((item) => roomFilter === 'Toutes les salles' || item.room === roomFilter)

@@ -66,6 +66,15 @@ Deno.serve(async (request) => {
   if (!target) return jsonResponse(404, { error: 'Compte introuvable.' })
   if (target.protected_admin) return jsonResponse(403, { error: 'Le compte administrateur principal est protégé.' })
 
+  const { error: transferError } = await adminClient.rpc('transfer_storage_ownership', {
+    p_source_user_id: userId,
+    p_destination_user_id: userData.user.id,
+  })
+  if (transferError) {
+    console.error('Échec du transfert des fichiers Storage:', transferError)
+    return jsonResponse(500, { error: 'Impossible de transférer les fichiers associés à ce compte.' })
+  }
+
   const { error: deleteError } = await adminClient.auth.admin.deleteUser(userId)
   if (deleteError) return jsonResponse(500, { error: deleteError.message })
   return jsonResponse(200, { message: 'Compte supprimé.' })
