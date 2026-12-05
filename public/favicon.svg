@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="UHAmateriel">
+  <rect width="64" height="64" rx="12" fill="#092e55"/>
+  <path d="M16 17h12v18c0 7 3 10 8 10s8-3 8-10V17h12v18c0 14-7 22-20 22S16 49 16 35V17Z" fill="#ffffff"/>
+  <path d="M35 12h13l-4 9H31l4-9Z" fill="#00a5df"/>
+</svg>

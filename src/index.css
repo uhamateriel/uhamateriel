@@ -1,0 +1,34 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  color: #172a3d;
+  background: #f3f6f7;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  --ink: #172a3d;
+  --muted: #788895;
+  --line: #e4eaed;
+  --paper: #ffffff;
+  --canvas: #f3f6f7;
+  --blue: #064b9b;
+  --blue-deep: #09305a;
+  --cyan: #00a5df;
+  --green: #2e8b65;
+  --red: #c94d4d;
+  --orange: #bb741d;
+  --sans: 'DM Sans', 'Segoe UI', sans-serif;
+  --display: var(--sans);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input, select, textarea { font: inherit; }
+button { color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #00a5df55; outline-offset: 2px; }
+::selection { background: #bceafa; color: #09305a; }
+#root { min-height: 100vh; }
