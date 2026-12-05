@@ -728,7 +728,7 @@ function App() {
         <p className="eyebrow">ESPACE MATÉRIEL · UHA</p>
         <h1>{creatingAccount ? 'Créer un compte' : 'Bon retour parmi nous'}</h1>
         <p className="auth-intro">Connectez-vous pour suivre les prêts et les retours du matériel.</p>
-        <p className="test-disclaimer">Projet expérimental et non officiel réalisé par un étudiant de GEII. Les données peuvent être inexactes ou perdues; la disponibilité n’est pas garantie.</p>
+        <p className="test-disclaimer">Projet expérimental et non officiel réalisé par Eliott Haller. Les données peuvent être inexactes ou perdues; la disponibilité n’est pas garantie.</p>
         <form onSubmit={signIn} className="auth-form">
           {creatingAccount && <label>Nom complet<input required value={authName} onChange={(event) => setAuthName(event.target.value)} autoComplete="name" /></label>}
           <label>Adresse e-mail<input required type="email" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} autoComplete="email" /></label>
